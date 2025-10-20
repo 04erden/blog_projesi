@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /config/
+Disallow: /includes/
+Disallow: /ajax/
+
+Sitemap: http://localhost/blog_projesi/sitemap.xml

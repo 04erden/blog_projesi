@@ -1,0 +1,14 @@
+/vendor/
+/node_modules/
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+*.log
+/cache/*
+/uploads/*
+!uploads/avatars/.gitkeep
+!uploads/covers/.gitkeep
+!uploads/media/.gitkeep
+config/database.php
