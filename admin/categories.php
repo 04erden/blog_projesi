@@ -2,7 +2,7 @@
 session_start();
 require_once '../config/databese.php';
 
-// Admin kontrolü
+// Admin kontrolü kullanıcı oturum açmiş olmalı  
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
     header('Location: ../index.php');
     exit;

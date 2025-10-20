@@ -12,3 +12,4 @@ Thumbs.db
 !uploads/covers/.gitkeep
 !uploads/media/.gitkeep
 config/database.php
+/staj_defteri/
