@@ -169,7 +169,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <div class="mb-3">
                                 <div class="form-check">
                                     <input type="checkbox" name="notifications_enabled" class="form-check-input" 
-                                           id="notifications"  ? 'checked' : ''; ?>>
+                                           id="notifications" <?php echo (isset($user['notifications_enabled']) && $user['notifications_enabled']) ? 'checked' : ''; ?>>
                                     <label class="form-check-label" for="notifications">
                                         E-posta bildirimleri
                                     </label>

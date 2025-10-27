@@ -23,9 +23,15 @@
                     <i class="fas fa-moon" id="themeIcon"></i>
                 </button>
                 <?php if (isset($_SESSION['user_id'])): ?>
+                    <?php
+                    // Kullanıcının avatar bilgisini çek
+                    $stmt = $pdo->prepare("SELECT avatar FROM users WHERE id = ?");
+                    $stmt->execute([$_SESSION['user_id']]);
+                    $user_avatar = $stmt->fetchColumn();
+                    ?>
                     <div class="dropdown">
                         <button class="btn btn-link text-decoration-none dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown">
-                            <img src="<?php echo !empty($_SESSION['avatar']) ? $_SESSION['avatar'] : 'assets/img/default-avatar.png'; ?>" 
+                            <img src="<?php echo !empty($user_avatar) ? $user_avatar : 'assets/img/default-avatar.svg'; ?>" 
                                  class="rounded-circle me-2" width="32" height="32" alt="Avatar">
                             <span><?php echo htmlspecialchars($_SESSION['username']); ?></span>
                         </button>

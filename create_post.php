@@ -92,18 +92,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             foreach ($tags as $tag_name) {
                 $tag_name = trim($tag_name);
                 if (!empty($tag_name)) {
-                    // Önce etiketi bul veya oluştur
-                    $stmt = $pdo->prepare("
-                        INSERT INTO tags (name) 
-                        VALUES (?) 
-                        ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)
-                    ");
+                    // Önce etiketi kontrol et
+                    $stmt = $pdo->prepare("SELECT id FROM tags WHERE name = ?");
                     $stmt->execute([$tag_name]);
-                    $tag_id = $pdo->lastInsertId();
+                    $tag = $stmt->fetch();
                     
-                    // Yazı-etiket ilişkisini ekle
+                    if ($tag) {
+                        // Etiket zaten var, mevcut ID'yi kullan
+                        $tag_id = $tag['id'];
+                    } else {
+                        // Yeni etiket oluştur
+                        $stmt = $pdo->prepare("INSERT INTO tags (name) VALUES (?)");
+                        $stmt->execute([$tag_name]);
+                        $tag_id = $pdo->lastInsertId();
+                    }
+                    
+                    // Yazı-etiket ilişkisini kontrol et ve ekle
                     $stmt = $pdo->prepare("
-                        INSERT INTO post_tags (post_id, tag_id) 
+                        INSERT IGNORE INTO post_tags (post_id, tag_id) 
                         VALUES (?, ?)
                     ");
                     $stmt->execute([$post_id, $tag_id]);
@@ -144,6 +150,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php include 'includes/navbar.php'; ?>
 
     <div class="container py-5">
+        <?php if (isset($_SESSION['success_message'])): ?>
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <?php echo $_SESSION['success_message']; ?>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <?php unset($_SESSION['success_message']); ?>
+        <?php endif; ?>
+        
+        <?php if (isset($_SESSION['error_message'])): ?>
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <?php echo $_SESSION['error_message']; ?>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <?php unset($_SESSION['error_message']); ?>
+        <?php endif; ?>
         <div class="row justify-content-center">
             <div class="col-lg-10">
                 <div class="card">

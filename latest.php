@@ -55,12 +55,12 @@ $posts = $stmt->fetchAll();
                 <?php foreach ($posts as $post): ?>
                     <div class="col-md-6 col-lg-4 mb-4">
                         <div class="post-card fade-in">
-                            <img src="<?php echo !empty($post['cover_image']) ? $post['cover_image'] : 'assets/img/default-cover.jpg'; ?>" 
+                            <img src="<?php echo !empty($post['cover_image']) ? $post['cover_image'] : 'assets/img/default-cover.svg'; ?>" 
                                  class="card-img-top" alt="<?php echo htmlspecialchars($post['title']); ?>">
                             <div class="card-body">
                                 <h5 class="post-title"><?php echo htmlspecialchars($post['title']); ?></h5>
                                 <div class="post-meta">
-                                    <img src="<?php echo !empty($post['avatar']) ? $post['avatar'] : 'assets/img/default-avatar.png'; ?>" 
+                                    <img src="<?php echo !empty($post['avatar']) ? $post['avatar'] : 'assets/img/default-avatar.svg'; ?>" 
                                          class="rounded-circle me-2" width="24" height="24" alt="Avatar">
                                     <span><?php echo htmlspecialchars($post['username']); ?></span>
                                     <span class="mx-2">•</span>

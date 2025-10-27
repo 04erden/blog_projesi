@@ -87,7 +87,7 @@ if (!empty($search)) {
                                 <div class="card-body">
                                     <h5 class="post-title"><?php echo htmlspecialchars($post['title']); ?></h5>
                                     <div class="post-meta">
-                                        <img src="<?php echo !empty($post['avatar']) ? $post['avatar'] : 'assets/img/default-avatar.png'; ?>" 
+                                        <img src="<?php echo !empty($post['avatar']) ? $post['avatar'] : 'assets/img/default-avatar.svg'; ?>" 
                                              class="rounded-circle me-2" width="24" height="24" alt="Avatar">
                                         <span><?php echo htmlspecialchars($post['username']); ?></span>
                                         <span class="mx-2">•</span>

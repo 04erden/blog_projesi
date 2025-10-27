@@ -1,15 +1,49 @@
-/vendor/
-/node_modules/
+# Environment variables
 .env
-.env.*
-!.env.example
+
+# Composer
+/vendor/
+composer.phar
+
+# Cache and logs
+/cache/*
+/logs/*
+*.log
+
+# IDE specific files
+.idea/
+.vscode/
+*.sublime-workspace
+*.sublime-project
+
+# Operating System Files
 .DS_Store
 Thumbs.db
-*.log
-/cache/*
-/uploads/*
+
+# Uploads directory (user content)
+/uploads/media/*
+/uploads/avatars/*
+/uploads/covers/*
+!uploads/media/.gitkeep
 !uploads/avatars/.gitkeep
 !uploads/covers/.gitkeep
-!uploads/media/.gitkeep
+
+# Configuration files
 config/database.php
-/staj_defteri/
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*.swo
+
+# Backup files
+*.bak
+*.backup
+
+# Test and temporary documentation files
+NASIL_ACILIR.txt
+TEST_RAPORU.md
+phpinfo.php
+simple_test.php
+test_db.php

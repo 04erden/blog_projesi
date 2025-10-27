@@ -1,8 +1,8 @@
 <?php
 session_start();
-require_once '../config/databese.php';
+require_once '../config/database.php';
 
-// Admin kontrolü kullanıcı oturum açmiş olmalı  
+// Admin kontrolü kullanıcı oturum açmiş olmalı kayıt olacak sonar giriş yapabilir.
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
     header('Location: ../index.php');
     exit;
@@ -48,7 +48,7 @@ $stmt = $pdo->query("
     GROUP BY categories.id 
     ORDER BY categories.name
 ");
-$categories = $stmt->fetchAll();
+$categories = $stmt->fetchAll();//Bu metot, çalıştırılan sorgu sonucu elde edilen tüm satırları (kayıtları) alır.
 ?>
 <!DOCTYPE html>
 <html lang="tr" data-theme="light">

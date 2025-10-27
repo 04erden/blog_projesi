@@ -126,7 +126,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_comment'])) {
 
                 <!-- Yazar Bilgisi ve Meta -->
                 <div class="d-flex align-items-center mb-4">
-                    <img src="<?php echo !empty($post['avatar']) ? $post['avatar'] : 'assets/img/default-avatar.png'; ?>" 
+                    <img src="<?php echo !empty($post['avatar']) ? $post['avatar'] : 'assets/img/default-avatar.svg'; ?>" 
                          class="rounded-circle me-2" width="40" height="40" alt="Avatar">
                     <div>
                         <div class="fw-bold"><?php echo htmlspecialchars($post['username']); ?></div>
@@ -203,7 +203,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_comment'])) {
                     <?php foreach ($comments as $comment): ?>
                         <div class="comment mb-4">
                             <div class="d-flex">
-                                <img src="<?php echo !empty($comment['avatar']) ? $comment['avatar'] : 'assets/img/default-avatar.png'; ?>" 
+                                <img src="<?php echo !empty($comment['avatar']) ? $comment['avatar'] : 'assets/img/default-avatar.svg'; ?>" 
                                      class="rounded-circle me-3" width="40" height="40" alt="Avatar">
                                 <div class="flex-grow-1">
                                     <div class="d-flex align-items-center mb-2">
@@ -248,7 +248,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_comment'])) {
                     <div class="card-body">
                         <h5 class="card-title">Yazar Hakkında</h5>
                         <div class="d-flex align-items-center mb-3">
-                            <img src="<?php echo !empty($post['avatar']) ? $post['avatar'] : 'assets/img/default-avatar.png'; ?>" 
+                            <img src="<?php echo !empty($post['avatar']) ? $post['avatar'] : 'assets/img/default-avatar.svg'; ?>" 
                                  class="rounded-circle me-3" width="64" height="64" alt="Avatar">
                             <div>
                                 <h6 class="mb-1"><?php echo htmlspecialchars($post['username']); ?></h6>

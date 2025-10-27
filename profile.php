@@ -18,8 +18,8 @@ $stmt = $pdo->prepare("
            COUNT(DISTINCT f2.following_id) as following_count
     FROM users 
     LEFT JOIN posts ON users.id = posts.user_id
-    LEFT JOIN follows f1 ON users.id = f1.following_id
-    LEFT JOIN follows f2 ON users.id = f2.follower_id
+    LEFT JOIN user_follows f1 ON users.id = f1.following_id
+    LEFT JOIN user_follows f2 ON users.id = f2.follower_id
     WHERE users.id = ?
     GROUP BY users.id
 ");
@@ -42,51 +42,70 @@ $stmt = $pdo->prepare("
 $stmt->execute([$user_id]);
 $posts = $stmt->fetchAll();
 
-// Profil güncelleme işlemi
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
+// Avatar yükleme işlemi (sadece avatar için)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile']) && isset($_FILES['avatar']) && $_FILES['avatar']['error'] === UPLOAD_ERR_OK) {
     try {
-        // Avatar yükleme işlemi
-        if (isset($_FILES['avatar']) && $_FILES['avatar']['error'] === UPLOAD_ERR_OK) {
-            $allowed = ['jpg', 'jpeg', 'png', 'gif'];
-            $filename = $_FILES['avatar']['name'];
-            $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
-            
-            if (!in_array($ext, $allowed)) {
-                throw new Exception('Geçersiz dosya formatı. Sadece JPG, PNG ve GIF dosyaları yükleyebilirsiniz.');
-            }
-            
-            $new_filename = uniqid() . '.' . $ext;
-            $upload_path = 'uploads/avatars/' . $new_filename;
-            
-            if (!move_uploaded_file($_FILES['avatar']['tmp_name'], $upload_path)) {
-                throw new Exception('Dosya yükleme hatası.');
-            }
-            
-            // Eski avatar'ı sil
-            if (!empty($user['avatar']) && file_exists($user['avatar'])) {
-                unlink($user['avatar']);
-            }
-            
-            $avatar = $upload_path;
+        $allowed = ['jpg', 'jpeg', 'png', 'gif'];
+        $filename = $_FILES['avatar']['name'];
+        $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+        
+        if (!in_array($ext, $allowed)) {
+            throw new Exception('Geçersiz dosya formatı. Sadece JPG, PNG ve GIF dosyaları yükleyebilirsiniz.');
         }
         
+        // Dosya boyutu kontrolü (2MB)
+        if ($_FILES['avatar']['size'] > 2 * 1024 * 1024) {
+            throw new Exception('Dosya boyutu 2MB\'dan büyük olamaz.');
+        }
+        
+        $new_filename = uniqid() . '.' . $ext;
+        $upload_path = 'uploads/avatars/' . $new_filename;
+        
+        // Uploads dizini yoksa oluştur
+        if (!file_exists('uploads/avatars')) {
+            mkdir('uploads/avatars', 0777, true);
+        }
+        
+        if (!move_uploaded_file($_FILES['avatar']['tmp_name'], $upload_path)) {
+            throw new Exception('Dosya yükleme hatası.');
+        }
+        
+        // Eski avatar'ı sil
+        if (!empty($user['avatar']) && file_exists($user['avatar'])) {
+            unlink($user['avatar']);
+        }
+        
+        // Avatar'ı güncelle
+        $stmt = $pdo->prepare("UPDATE users SET avatar = ? WHERE id = ?");
+        $stmt->execute([$upload_path, $_SESSION['user_id']]);
+        
+        $_SESSION['success_message'] = 'Profil fotoğrafı başarıyla güncellendi.';
+        header('Location: profile.php');
+        exit;
+        
+    } catch (Exception $e) {
+        $_SESSION['error_message'] = $e->getMessage();
+    }
+}
+
+// Profil güncelleme işlemi (bio ve sosyal medya için)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile']) && !isset($_FILES['avatar'])) {
+    try {
         // Profil bilgilerini güncelle
         $stmt = $pdo->prepare("
             UPDATE users 
             SET bio = ?,
                 social_facebook = ?,
                 social_twitter = ?,
-                social_instagram = ?,
-                avatar = COALESCE(?, avatar)
+                social_instagram = ?
             WHERE id = ?
         ");
         
         $stmt->execute([
-            $_POST['bio'],
-            $_POST['social_facebook'],
-            $_POST['social_twitter'],
-            $_POST['social_instagram'],
-            isset($avatar) ? $avatar : null,
+            $_POST['bio'] ?? '',
+            $_POST['social_facebook'] ?? '',
+            $_POST['social_twitter'] ?? '',
+            $_POST['social_instagram'] ?? '',
             $_SESSION['user_id']
         ]);
         
@@ -116,13 +135,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
     <?php include 'includes/navbar.php'; ?>
 
     <div class="container py-5">
+        <?php if (isset($_SESSION['success_message'])): ?>
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <?php echo $_SESSION['success_message']; ?>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <?php unset($_SESSION['success_message']); ?>
+        <?php endif; ?>
+        
+        <?php if (isset($_SESSION['error_message'])): ?>
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <?php echo $_SESSION['error_message']; ?>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <?php unset($_SESSION['error_message']); ?>
+        <?php endif; ?>
         <div class="row">
             <!-- Profil Bilgileri -->
             <div class="col-md-4">
                 <div class="card">
                     <div class="card-body text-center">
                         <div class="position-relative d-inline-block mb-3">
-                            <img src="<?php echo !empty($user['avatar']) ? $user['avatar'] : 'assets/img/default-avatar.png'; ?>" 
+                            <img src="<?php echo !empty($user['avatar']) ? $user['avatar'] : 'assets/img/default-avatar.svg'; ?>" 
                                  class="rounded-circle img-thumbnail" width="150" height="150" alt="Profil Fotoğrafı">
                             <?php if ($user_id == $_SESSION['user_id']): ?>
                                 <button type="button" class="btn btn-sm btn-primary position-absolute bottom-0 end-0" 
@@ -161,17 +195,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
 
                         <div class="social-links mt-3">
                             <?php if (!empty($user['social_facebook'])): ?>
-                                <a href="<?php echo htmlspecialchars($user['social_facebook']); ?>" class="btn btn-outline-primary me-2" target="_blank">
+                                <a href="<?php echo htmlspecialchars($user['social_facebook'] ?? ''); ?>" class="btn btn-outline-primary me-2" target="_blank">
                                     <i class="fab fa-facebook"></i>
                                 </a>
                             <?php endif; ?>
                             <?php if (!empty($user['social_twitter'])): ?>
-                                <a href="<?php echo htmlspecialchars($user['social_twitter']); ?>" class="btn btn-outline-info me-2" target="_blank">
+                                <a href="<?php echo htmlspecialchars($user['social_twitter'] ?? ''); ?>" class="btn btn-outline-info me-2" target="_blank">
                                     <i class="fab fa-twitter"></i>
                                 </a>
                             <?php endif; ?>
                             <?php if (!empty($user['social_instagram'])): ?>
-                                <a href="<?php echo htmlspecialchars($user['social_instagram']); ?>" class="btn btn-outline-danger" target="_blank">
+                                <a href="<?php echo htmlspecialchars($user['social_instagram'] ?? ''); ?>" class="btn btn-outline-danger" target="_blank">
                                     <i class="fab fa-instagram"></i>
                                 </a>
                             <?php endif; ?>
@@ -183,7 +217,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
                     <div class="card mt-4">
                         <div class="card-body">
                             <h5 class="card-title">Hakkımda</h5>
-                            <p class="card-text"><?php echo nl2br(htmlspecialchars($user['bio'])); ?></p>
+                            <p class="card-text"><?php echo nl2br(htmlspecialchars($user['bio'] ?? '')); ?></p>
                         </div>
                     </div>
                 <?php endif; ?>
@@ -248,22 +282,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
                     <div class="modal-body">
                         <div class="mb-3">
                             <label class="form-label">Hakkımda</label>
-                            <textarea name="bio" class="form-control" rows="4"><?php echo htmlspecialchars($user['bio']); ?></textarea>
+                            <textarea name="bio" class="form-control" rows="4"><?php echo htmlspecialchars($user['bio'] ?? ''); ?></textarea>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Facebook</label>
                             <input type="url" name="social_facebook" class="form-control" 
-                                   value="<?php echo htmlspecialchars($user['social_facebook']); ?>">
+                                   value="<?php echo htmlspecialchars($user['social_facebook'] ?? ''); ?>">
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Twitter</label>
                             <input type="url" name="social_twitter" class="form-control" 
-                                   value="<?php echo htmlspecialchars($user['social_twitter']); ?>">
+                                   value="<?php echo htmlspecialchars($user['social_twitter'] ?? ''); ?>">
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Instagram</label>
                             <input type="url" name="social_instagram" class="form-control" 
-                                   value="<?php echo htmlspecialchars($user['social_instagram']); ?>">
+                                   value="<?php echo htmlspecialchars($user['social_instagram'] ?? ''); ?>">
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -288,7 +322,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
                         <div class="mb-3">
                             <label class="form-label">Yeni Fotoğraf</label>
                             <input type="file" name="avatar" class="form-control" accept="image/*" required>
-                            <small class="text-muted">Maksimum dosya boyutu: 2MB</small>
+                            <small class="text-muted">Maksimum dosya boyutu: 2MB. Desteklenen formatlar: JPG, PNG, GIF</small>
                         </div>
                     </div>
                     <div class="modal-footer">

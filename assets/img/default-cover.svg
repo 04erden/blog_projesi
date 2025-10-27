@@ -1,0 +1,6 @@
+<!-- Varsayılan Kapak Resmi SVG -->
+<svg width="400" height="200" viewBox="0 0 400 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="400" height="200" fill="#f8f9fa"/>
+<rect x="50" y="50" width="300" height="100" fill="#e9ecef" stroke="#dee2e6" stroke-width="2"/>
+<text x="200" y="110" text-anchor="middle" fill="#6c757d" font-family="Arial, sans-serif" font-size="16">Varsayılan Kapak Resmi</text>
+</svg>
